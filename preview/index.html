@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come Say Hi demo</title>
+<meta name="claude:search" content="A click-through preview of Come Say Hi, a neighborhood visiting service where older adults phone to ask for company, a walk or help with groceries. Sign in as the coordinator to log and offer requests, or as a volunteer to accept a visit, check in and out and earn goodwill. Warm cream page with green buttons and rounded cards; all people and data are made up and reset on reload. Also a volunteer matching app prototype, friendly visitor scheduling demo.">
+<style>
+/* Come Say Hi app styles (copied from app/globals.css). Layout: one centered column, cards in a responsive grid. */
+:root {
+  color-scheme: light;
+  --bg: #faf6ef;
+  --surface: #ffffff;
+  --ink: #1f2a27;
+  --muted: #58645f;
+  --line: #e2d9c8;
+  --brand: #1d5c4f;
+  --brand-dark: #14463c;
+  --brand-soft: #e2efeb;
+  --sun: #f4b740;
+  --sun-soft: #fdf0cf;
+  --sun-ink: #6b4a00;
+  --warn: #9a4310;
+  --warn-soft: #fbe8da;
+  --bad: #9c2222;
+  --bad-soft: #fbe3e3;
+  --good: #1f6b3a;
+  --good-soft: #e1f2e5;
+  --radius: 14px;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: ui-rounded, 'SF Pro Rounded', 'Nunito', var(--font-body);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%; /* 17px */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.9rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--brand);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* Layout */
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0.6rem 1.1rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  min-height: 60px;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--brand);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+}
+
+.wordmark-dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 4px var(--sun-soft);
+}
+
+.topnav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.topnav a {
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.topnav a:hover {
+  background: var(--brand-soft);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.account-name {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.75rem 1.1rem 4rem;
+}
+
+.container.narrow {
+  max-width: 640px;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.stack-lg {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lede {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.9rem;
+}
+
+.back {
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loading {
+  max-width: 640px;
+  margin: 3rem auto;
+  padding: 0 1.1rem;
+  color: var(--muted);
+}
+
+/* Cards */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+}
+
+.card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card-link:hover {
+  border-color: var(--brand);
+  box-shadow: 0 2px 10px rgb(29 92 79 / 0.12);
+}
+
+.card-accent {
+  border-left: 5px solid var(--brand);
+}
+
+.card-sun {
+  background: var(--sun-soft);
+  border-color: #ecd9a4;
+}
+
+.card-bad {
+  background: var(--bad-soft);
+  border-color: #ecc1c1;
+}
+
+.card.stack,
+.card .stack {
+  gap: 0.6rem;
+}
+
+.card.stack > form.stack,
+.card form.stack {
+  gap: 1rem;
+}
+
+.card h3 + p,
+.card h2 + p {
+  margin-top: 0.3rem;
+}
+
+.grid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.count {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.empty {
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.2rem;
+}
+
+/* Tags and badges */
+
+.tag {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.12rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+
+.tag-walk {
+  background: #e4eefb;
+  color: #1c4a86;
+}
+
+.tag-groceries {
+  background: var(--sun-soft);
+  color: var(--sun-ink);
+}
+
+.tag-phone_call {
+  background: #efe6f7;
+  color: #5a2d82;
+}
+
+.tag-plain {
+  background: #eeeae2;
+  color: var(--ink);
+}
+
+.tag-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.tag-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tag-good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.goodwill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--sun-soft);
+  color: var(--sun-ink);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-weight: 700;
+}
+
+.goodwill svg {
+  color: #d9534f;
+}
+
+.goodwill-big {
+  font-size: 1.4rem;
+  padding: 0.5rem 1.1rem;
+}
+
+/* Notices */
+
+.notice {
+  border-radius: var(--radius);
+  padding: 0.8rem 1.1rem;
+  font-weight: 600;
+}
+
+.notice-good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.notice-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* Buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--brand);
+  border-color: var(--line);
+}
+
+.btn-quiet:hover {
+  border-color: var(--brand);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--bad);
+  border-color: #e3bcbc;
+}
+
+.btn-danger:hover {
+  background: var(--bad-soft);
+}
+
+.btn-small {
+  min-height: 38px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Forms */
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+.field label,
+.label {
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+input[type='text'],
+input[type='tel'],
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid #c9bfab;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 1px;
+  border-color: var(--brand);
+}
+
+.form-grid {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.choice input {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--brand);
+  flex: none;
+}
+
+.choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--brand);
+  padding: 0.4rem 0;
+}
+
+/* Details lists and timelines */
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.45rem 1.1rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--line);
+  display: grid;
+  gap: 0.8rem;
+}
+
+.timeline li {
+  position: relative;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.1rem - 6px);
+  top: 0.45rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.rules {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.two-col {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tables */
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Front page */
+
+.hero {
+  padding: 1.5rem 0 0.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.1rem, 6vw, 3rem);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.steps li {
+  counter-increment: step;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.person-button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 64px;
+}
+
+.person-button:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.person-button strong {
+  font-size: 1.05rem;
+}
+
+
+/* Preview-only additions */
+.preview-bar {
+  background: var(--brand-dark);
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.preview-bar-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0.45rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.preview-bar button {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: transparent;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.preview-bar button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+a[data-go] {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+'use strict'
+
+// ---------- Labels ----------
+
+const KIND = {
+  company: 'Company at home',
+  walk: 'A walk together',
+  groceries: 'Help with groceries',
+  phone_call: 'A friendly phone call',
+}
+const SOURCE = {
+  phone: 'They phoned the line',
+  family: 'A relative asked for them',
+  partner: 'A partner organization referred them',
+}
+const STATUS = {
+  new: 'Needs a callback',
+  confirmed: 'Ready to offer',
+  offered: 'Waiting for a volunteer',
+  matched: 'Visit arranged',
+  in_progress: 'Visit under way',
+  completed: 'Visit finished',
+  cancelled: 'Cancelled',
+}
+const OFFER = {
+  pending: 'No answer yet',
+  accepted: 'Accepted',
+  declined: 'Declined',
+  withdrawn: 'Taken by someone else',
+}
+const ORGS = ['Maple Heights Senior Center', 'Riverbend Neighbors Village', 'Grace Street Community Pantry']
+
+const HOUR = 3600 * 1000
+const DAY = 24 * HOUR
+
+// ---------- Made-up data ----------
+
+let state
+
+function seed() {
+  const now = Date.now()
+  const h = (n) => now - n * HOUR
+  const d = (n) => now - n * DAY
+  let counter = 0
+  const nextId = () => 'r' + ++counter
+
+  const people = [
+    { id: 'priya', role: 'coordinator', fullName: 'Priya Raman', phone: '555-0100', org: null, neighborhood: 'Maple Heights', vetted: null, active: true },
+    { id: 'marcus', role: 'volunteer', fullName: 'Marcus Bell', phone: '555-0121', org: ORGS[0], neighborhood: 'Maple Heights', vetted: d(120), active: true },
+    { id: 'sofia', role: 'volunteer', fullName: 'Sofia Alvarez', phone: '555-0122', org: ORGS[0], neighborhood: 'Maple Heights', vetted: d(90), active: true },
+    { id: 'jin', role: 'volunteer', fullName: 'Jin Park', phone: '555-0123', org: ORGS[1], neighborhood: 'Riverbend', vetted: d(200), active: true },
+    { id: 'amara', role: 'volunteer', fullName: 'Amara Osei', phone: '555-0124', org: ORGS[1], neighborhood: 'Riverbend', vetted: d(45), active: true },
+    { id: 'liam', role: 'volunteer', fullName: 'Liam Fitzgerald', phone: '555-0125', org: ORGS[2], neighborhood: 'Old Town', vetted: d(60), active: true },
+    { id: 'nora', role: 'volunteer', fullName: 'Nora Haddad', phone: '555-0126', org: ORGS[2], neighborhood: 'Old Town', vetted: d(30), active: true },
+    { id: 'caleb', role: 'volunteer', fullName: 'Caleb Wright', phone: '555-0127', org: ORGS[2], neighborhood: 'Old Town', vetted: null, active: true },
+    { id: 'helen', role: 'volunteer', fullName: 'Helen Zhou', phone: '555-0128', org: ORGS[0], neighborhood: 'Maple Heights', vetted: d(300), active: false },
+  ]
+
+  const requests = []
+  const add = (row) => {
+    const request = {
+      id: nextId(), privateNotes: '', address: '', preferredTime: '', source: 'phone',
+      offers: [], visit: null, events: [], concerns: [], ...row,
+    }
+    requests.push(request)
+    return request
+  }
+
+  add({
+    seniorName: 'Dorothy Whitfield', seniorPhone: '555-0141', kind: 'company',
+    summary: 'Would like someone to sit and talk for an hour. Enjoys crosswords.',
+    neighborhood: 'Maple Heights', preferredTime: 'A weekday afternoon', status: 'new', createdAt: h(2),
+    events: [{ actorId: 'priya', kind: 'created', note: '', at: h(2) }],
+  })
+  add({
+    seniorName: 'Harold Jennings', seniorPhone: '555-0142', kind: 'groceries',
+    summary: 'Needs a hand getting a few groceries home from the corner market.',
+    privateNotes: 'Message was hard to hear. Daughter may have called on his behalf.',
+    neighborhood: 'Riverbend', preferredTime: 'This week', status: 'new', source: 'family', createdAt: h(31),
+    events: [{ actorId: 'priya', kind: 'created', note: '', at: h(31) }],
+  })
+  add({
+    seniorName: 'Eleanor Brooks', seniorPhone: '555-0143', kind: 'walk',
+    summary: 'A slow walk around Linden Park and a sit on the bench. Uses a cane.',
+    neighborhood: 'Maple Heights', address: '14 Linden Court, Apt 2B', preferredTime: 'Thursday morning',
+    status: 'confirmed', createdAt: h(20),
+    events: [
+      { actorId: 'priya', kind: 'created', note: '', at: h(20) },
+      { actorId: 'priya', kind: 'confirmed', note: '', at: h(5) },
+    ],
+  })
+  add({
+    seniorName: 'Walter Kowalski', seniorPhone: '555-0144', kind: 'company',
+    summary: 'Retired bus driver who would like company and a game of checkers.',
+    neighborhood: 'Old Town', address: '302 Grace Street', preferredTime: 'Saturday afternoon',
+    status: 'offered', createdAt: h(40),
+    offers: [{ volunteerId: 'liam', status: 'pending' }, { volunteerId: 'nora', status: 'pending' }],
+    events: [
+      { actorId: 'priya', kind: 'created', note: '', at: h(40) },
+      { actorId: 'priya', kind: 'confirmed', note: '', at: h(28) },
+      { actorId: 'priya', kind: 'offered', note: 'Offered to 2 volunteers', at: h(27) },
+    ],
+  })
+  add({
+    seniorName: 'Ruth Okafor', seniorPhone: '555-0145', kind: 'walk',
+    summary: 'A walk along the river path. Likes to talk about gardening.',
+    neighborhood: 'Riverbend', address: '77 Ferry Lane', preferredTime: 'Friday at 10am',
+    status: 'matched', createdAt: d(3),
+    offers: [{ volunteerId: 'jin', status: 'accepted' }, { volunteerId: 'amara', status: 'withdrawn' }],
+    visit: { volunteerId: 'jin', createdAt: h(30), checkedInAt: null, checkedOutAt: null, comeAgain: null, followUpNote: '', followedUpAt: null },
+    events: [
+      { actorId: 'priya', kind: 'created', note: '', at: d(3) },
+      { actorId: 'priya', kind: 'confirmed', note: '', at: d(2) },
+      { actorId: 'priya', kind: 'offered', note: 'Offered to 2 volunteers', at: d(2) },
+      { actorId: 'jin', kind: 'accepted', note: '', at: h(30) },
+    ],
+  })
+
+  const finished = (row, volunteerId, daysBack, followUp) => {
+    const start = h(daysBack * 24 + 1)
+    const end = d(daysBack)
+    add({
+      ...row, status: 'completed', createdAt: d(daysBack + 3),
+      offers: [{ volunteerId, status: 'accepted' }],
+      visit: {
+        volunteerId, createdAt: d(daysBack + 1), checkedInAt: start, checkedOutAt: end,
+        comeAgain: followUp ? followUp.comeAgain : null,
+        followUpNote: followUp ? followUp.note : '',
+        followedUpAt: followUp ? h(daysBack * 24 - 3) : null,
+      },
+      events: [
+        { actorId: 'priya', kind: 'created', note: '', at: d(daysBack + 3) },
+        { actorId: 'priya', kind: 'confirmed', note: '', at: d(daysBack + 2) },
+        { actorId: 'priya', kind: 'offered', note: 'Offered to 1 volunteer', at: d(daysBack + 2) },
+        { actorId: volunteerId, kind: 'accepted', note: '', at: d(daysBack + 1) },
+        { actorId: volunteerId, kind: 'checked_in', note: '', at: start },
+        { actorId: volunteerId, kind: 'checked_out', note: '', at: end },
+        ...(followUp ? [{ actorId: 'priya', kind: 'follow_up', note: followUp.note, at: h(daysBack * 24 - 3) }] : []),
+      ],
+    })
+  }
+  finished({
+    seniorName: 'Frank DeLuca', seniorPhone: '555-0146', kind: 'groceries',
+    summary: 'Help carrying a weekly shop home from the market two blocks away.',
+    neighborhood: 'Maple Heights', address: '9 Birch Row', preferredTime: 'Tuesday morning',
+  }, 'marcus', 1, null)
+  const mabel = {
+    seniorName: 'Mabel Tran', seniorPhone: '555-0147', kind: 'company',
+    summary: 'Tea and a chat. Loves old movies.',
+    neighborhood: 'Riverbend', address: '18 Willow Terrace', preferredTime: 'Sunday afternoon',
+  }
+  finished(mabel, 'jin', 6, { comeAgain: true, note: 'Said Jin was lovely and asked for the same day next week.' })
+  finished(mabel, 'jin', 13, { comeAgain: true, note: 'Happy with the visit.' })
+  finished({
+    seniorName: 'George Pappas', seniorPhone: '555-0148', kind: 'walk',
+    summary: 'A walk to the library and back.',
+    neighborhood: 'Maple Heights', address: '51 Maple Avenue', preferredTime: 'Wednesday at 2pm',
+  }, 'sofia', 4, { comeAgain: true, note: 'Would like Sofia again, any Wednesday.' })
+  finished({
+    seniorName: 'Irene Novak', seniorPhone: '555-0149', kind: 'phone_call',
+    summary: 'A friendly phone call in the evening.',
+    neighborhood: 'Old Town', preferredTime: 'Any evening',
+  }, 'marcus', 9, { comeAgain: false, note: 'Enjoyed it but her niece is visiting for the month. Check back in January.' })
+  add({
+    seniorName: 'Stanley Moore', seniorPhone: '555-0150', kind: 'company',
+    summary: 'Wanted a visitor on Sunday.', neighborhood: 'Old Town', preferredTime: 'Sunday',
+    status: 'cancelled', createdAt: d(8),
+    events: [
+      { actorId: 'priya', kind: 'created', note: '', at: d(8) },
+      { actorId: 'priya', kind: 'cancelled', note: 'His son is coming to stay instead.', at: d(7) },
+    ],
+  })
+
+  return { people, requests, counter, me: null, view: { name: 'home' }, notice: null }
+}
+
+// ---------- Helpers ----------
+
+const esc = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+const person = (id) => state.people.find((p) => p.id === id)
+const request = (id) => state.requests.find((r) => r.id === id)
+const me = () => person(state.me)
+const first = (name) => name.trim().split(/\s+/)[0]
+const needsAddress = (kind) => kind !== 'phone_call'
+const eligible = (p) => p.role === 'volunteer' && p.active && p.vetted !== null
+
+const goodwill = (volunteerId) =>
+  state.requests.filter((r) => r.visit && r.visit.volunteerId === volunteerId && r.visit.checkedOutAt).length
+
+function timeAgo(at) {
+  const minutes = Math.floor((Date.now() - at) / 60000)
+  if (minutes < 2) return 'just now'
+  if (minutes < 60) return minutes + ' minutes ago'
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return hours + ' hour' + (hours === 1 ? '' : 's') + ' ago'
+  const days = Math.floor(hours / 24)
+  return days + ' day' + (days === 1 ? '' : 's') + ' ago'
+}
+
+const dateTime = (at) =>
+  new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at)
+const dateOnly = (at) =>
+  new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(at)
+
+function addEvent(r, kind, note = '') {
+  r.events.push({ actorId: state.me, kind, note, at: Date.now() })
+}
+
+function suggestions(r) {
+  const monthAgo = Date.now() - 30 * DAY
+  return state.people
+    .filter((p) => eligible(p) && !r.offers.some((o) => o.volunteerId === p.id))
+    .map((p) => ({
+      ...p,
+      nearby: p.neighborhood === r.neighborhood,
+      recent: state.requests.filter((x) => x.visit && x.visit.volunteerId === p.id && x.visit.createdAt > monthAgo).length,
+    }))
+    .sort((a, b) => b.nearby - a.nearby || a.recent - b.recent || a.fullName.localeCompare(b.fullName))
+}
+
+// ---------- Navigation ----------
+
+function go(name, id, notice) {
+  state.view = { name, id }
+  state.notice = notice || null
+  render()
+  window.scrollTo(0, 0)
+}
+
+const good = (text) => ({ tone: 'good', text })
+const bad = (text) => ({ tone: 'bad', text })
+
+// ---------- Actions (the same rules as the real app) ----------
+
+function readRequestForm(data) {
+  const input = {
+    seniorName: (data.seniorName || '').trim(),
+    seniorPhone: (data.seniorPhone || '').trim(),
+    kind: data.kind,
+    summary: (data.summary || '').trim(),
+    privateNotes: (data.privateNotes || '').trim(),
+    neighborhood: (data.neighborhood || '').trim(),
+    address: (data.address || '').trim(),
+    preferredTime: (data.preferredTime || '').trim(),
+    source: data.source,
+  }
+  const complete = input.seniorName && input.seniorPhone && input.neighborhood && input.summary
+  return complete ? input : null
+}
+
+const MISSING = 'Please fill in the name, phone number, neighborhood and what they would like.'
+
+const forms = {
+  signIn(data) {
+    const p = person(data.personId)
+    if (!p || !p.active) return
+    state.me = p.id
+    go(p.role === 'coordinator' ? 'requests' : 'vhome')
+  },
+
+  createRequest(data) {
+    const input = readRequestForm(data)
+    if (!input) return go('new', null, bad(MISSING))
+    state.counter += 1
+    const r = {
+      id: 'r' + state.counter, ...input, status: 'new', createdAt: Date.now(),
+      offers: [], visit: null, events: [], concerns: [],
+    }
+    state.requests.push(r)
+    addEvent(r, 'created')
+    go('request', r.id, good('Request logged. Next step: call them back.'))
+  },
+
+  saveRequest(data, intent) {
+    const r = request(data.requestId)
+    const input = readRequestForm(data)
+    if (!r) return go('requests')
+    if (!input) return go('request', r.id, bad(MISSING))
+    const confirming = intent === 'confirm' && r.status === 'new'
+    if ((confirming || r.status !== 'new') && needsAddress(input.kind) && !input.address) {
+      return go('request', r.id, bad('Add the address from your callback before marking this confirmed.'))
+    }
+    Object.assign(r, input)
+    if (confirming) r.status = 'confirmed'
+    addEvent(r, confirming ? 'confirmed' : 'updated')
+    go('request', r.id, good(confirming ? 'Confirmed. You can offer it to volunteers now.' : 'Changes saved.'))
+  },
+
+  offer(data, intent, form) {
+    const r = request(data.requestId)
+    if (!r || (r.status !== 'confirmed' && r.status !== 'offered')) return go('requests')
+    const chosen = [...form.querySelectorAll('input[name="volunteerId"]:checked')].map((i) => i.value)
+    if (chosen.length === 0) return go('request', r.id, bad('Choose at least one volunteer to offer this to.'))
+    if (!chosen.every((id) => person(id) && eligible(person(id)))) {
+      return go('request', r.id, bad('Only active volunteers whose screening is confirmed can be offered visits.'))
+    }
+    chosen.forEach((id) => r.offers.push({ volunteerId: id, status: 'pending' }))
+    r.status = 'offered'
+    addEvent(r, 'offered', 'Offered to ' + chosen.length + ' volunteer' + (chosen.length === 1 ? '' : 's'))
+    go('request', r.id, good('Offered. Volunteers will see it on their page.'))
+  },
+
+  cancel(data) {
+    const r = request(data.requestId)
+    if (!r || ['completed', 'cancelled', 'in_progress'].includes(r.status)) return go('requests')
+    r.visit = null
+    r.offers.forEach((o) => {
+      if (o.status === 'pending' || o.status === 'accepted') o.status = 'withdrawn'
+    })
+    r.status = 'cancelled'
+    addEvent(r, 'cancelled', (data.reason || '').trim())
+    go('request', r.id, good('Request cancelled.'))
+  },
+
+  followUp(data) {
+    const r = request(data.requestId)
+    if (!r || r.status !== 'completed' || !r.visit) return go('requests')
+    const comeAgain = data.comeAgain === 'yes'
+    const note = (data.note || '').trim()
+    Object.assign(r.visit, { comeAgain, followUpNote: note, followedUpAt: Date.now() })
+    addEvent(r, 'follow_up', [comeAgain ? 'Would like them to come again.' : 'Not asking for another visit for now.', note].filter(Boolean).join(' '))
+    go('request', r.id, good('Follow-up saved.'))
+  },
+
+  resolveConcern(data) {
+    const r = request(data.requestId)
+    const concern = r && r.concerns.find((c) => c.id === data.concernId)
+    if (!concern) return go('requests')
+    concern.resolvedAt = Date.now()
+    concern.resolutionNote = (data.note || '').trim()
+    addEvent(r, 'concern_resolved', concern.resolutionNote)
+    go('request', r.id, good('Concern marked as resolved.'))
+  },
+
+  addVolunteer(data) {
+    const fullName = (data.fullName || '').trim()
+    const neighborhood = (data.neighborhood || '').trim()
+    if (!fullName || !neighborhood) return go('volunteers', null, bad('Please fill in the name and neighborhood.'))
+    state.people.push({
+      id: 'p' + (state.people.length + 1), role: 'volunteer', fullName, phone: (data.phone || '').trim(),
+      org: data.org, neighborhood, vetted: data.vettingConfirmed === 'yes' ? Date.now() : null, active: true,
+    })
+    go('volunteers', null, good('Volunteer added.'))
+  },
+
+  respond(data, intent) {
+    const r = request(data.requestId)
+    const offer = r && r.offers.find((o) => o.volunteerId === state.me)
+    if (!offer) return go('vhome', null, bad("We couldn't find that. It may have been cancelled."))
+    if (offer.status !== 'pending' || r.status !== 'offered') {
+      return go('vhome', null, bad(r.status === 'matched'
+        ? 'Another volunteer has already said yes to that one. Thank you for offering.'
+        : 'That request is no longer open.'))
+    }
+    if (intent === 'decline') {
+      offer.status = 'declined'
+      if (!r.offers.some((o) => o.status === 'pending')) r.status = 'confirmed'
+      addEvent(r, 'declined')
+      return go('vhome', null, good("No problem. We'll ask someone else."))
+    }
+    offer.status = 'accepted'
+    r.offers.forEach((o) => {
+      if (o.status === 'pending') o.status = 'withdrawn'
+    })
+    r.status = 'matched'
+    r.visit = { volunteerId: state.me, createdAt: Date.now(), checkedInAt: null, checkedOutAt: null, comeAgain: null, followUpNote: '', followedUpAt: null }
+    addEvent(r, 'accepted')
+    go('visit', r.id, good("Thank you! It's yours. The details are below."))
+  },
+
+  checkIn(data) {
+    const r = ownVisit(data.requestId)
+    if (!r || r.status !== 'matched') return go('vhome')
+    r.visit.checkedInAt = Date.now()
+    r.status = 'in_progress'
+    addEvent(r, 'checked_in')
+    go('visit', r.id, good('Checked in. Enjoy the visit.'))
+  },
+
+  checkOut(data) {
+    const r = ownVisit(data.requestId)
+    if (!r || r.status !== 'in_progress') return go('vhome')
+    r.visit.checkedOutAt = Date.now()
+    r.status = 'completed'
+    addEvent(r, 'checked_out')
+    go('visit', r.id, good('Visit finished. Thank you, your goodwill has been recorded.'))
+  },
+
+  release(data) {
+    const r = ownVisit(data.requestId)
+    if (!r || r.status !== 'matched') return go('vhome')
+    r.visit = null
+    r.offers.find((o) => o.volunteerId === state.me).status = 'declined'
+    r.status = 'confirmed'
+    addEvent(r, 'released')
+    go('vhome', null, good("Thanks for letting us know. We'll find someone else."))
+  },
+
+  concern(data) {
+    const r = ownVisit(data.requestId)
+    const message = (data.message || '').trim()
+    if (!r || !message) return go('vhome')
+    r.concerns.push({ id: 'c' + Date.now(), raisedBy: state.me, message, at: Date.now(), resolvedAt: null, resolutionNote: '' })
+    addEvent(r, 'concern')
+    go('visit', r.id, good('Thank you. The coordinator has been told and will follow up.'))
+  },
+}
+
+/** A request whose visit belongs to the signed-in volunteer, or undefined. */
+function ownVisit(id) {
+  const r = request(id)
+  return r && r.visit && r.visit.volunteerId === state.me ? r : undefined
+}
+
+// ---------- Shared pieces ----------
+
+const kindTag = (kind) => `<span class="tag tag-${kind}">${esc(KIND[kind])}</span>`
+
+const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+const goodwillBadge = (total, big) =>
+  `<span class="goodwill${big ? ' goodwill-big' : ''}">${HEART}${total} goodwill</span>`
+
+const noticeHtml = () =>
+  state.notice ? `<p class="notice notice-${state.notice.tone}" role="status">${esc(state.notice.text)}</p>` : ''
+
+const link = (label, name, id, cls = '') =>
+  `<a href="#" class="${cls}" data-go="${name}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</a>`
+
+function topbar() {
+  const p = me()
+  let nav = ''
+  if (p) {
+    const links = p.role === 'coordinator'
+      ? [['Requests', 'requests'], ['Volunteers', 'volunteers']]
+      : [['Visits', 'vhome'], ['History', 'history']]
+    nav = `
+      <nav class="topnav" aria-label="Main">${links.map(([label, name]) => link(label, name)).join('')}</nav>
+      <div class="account">
+        <span class="account-name">${esc(p.fullName)}</span>
+        <button type="button" class="btn btn-quiet btn-small" data-go="home" data-signout="1">Switch person</button>
+      </div>`
+  }
+  return `
+    <div class="preview-bar"><div class="preview-bar-inner">
+      <span>Preview: everyone here is made up, and changes reset when you reload.</span>
+      <button type="button" data-reset="1">Start over</button>
+    </div></div>
+    <header class="topbar"><div class="topbar-inner">
+      <a href="#" class="wordmark" data-go="home"><span class="wordmark-dot" aria-hidden="true"></span>Come Say Hi</a>
+      ${nav}
+    </div></header>`
+}
+
+// ---------- Front page ----------
+
+function homeView() {
+  const current = me()
+  const button = (p, sub) => `
+    <form data-form="signIn">
+      <input type="hidden" name="personId" value="${p.id}">
+      <button type="submit" class="person-button"><strong>${esc(p.fullName)}</strong><span class="small muted">${esc(sub)}</span></button>
+    </form>`
+  const active = state.people.filter((p) => p.active)
+  const coordinators = active.filter((p) => p.role === 'coordinator')
+  const volunteers = active.filter((p) => p.role === 'volunteer').sort((a, b) => a.fullName.localeCompare(b.fullName))
+  return `
+    <div class="container stack-lg">
+      <section class="hero stack">
+        <h1>Neighbors visiting neighbors</h1>
+        <p class="lede">An older neighbor phones and asks for some company, a walk or a hand with the groceries. A screened local volunteer says yes.</p>
+      </section>
+      <ol class="steps">
+        <li><h3>They phone the line</h3><p class="muted">No app or computer needed. They leave a name, a number and what they would like.</p></li>
+        <li><h3>A coordinator calls back</h3><p class="muted">A person confirms the details, then offers the visit to volunteers screened by local nonprofits.</p></li>
+        <li><h3>A volunteer says hi</h3><p class="muted">The first to say yes gets the details, makes the visit and earns goodwill when it is done.</p></li>
+      </ol>
+      <section class="card card-sun stack" aria-labelledby="demo-heading">
+        <div>
+          <h2 id="demo-heading">Try the demo</h2>
+          <p>Pick a person to see the app the way they would.${current ? ` You are currently <strong>${esc(current.fullName)}</strong>: ${link('go to your page', current.role === 'coordinator' ? 'requests' : 'vhome')}.` : ''}</p>
+        </div>
+        <div class="stack">
+          <h3>The coordinator</h3>
+          <p class="small">Logs phone messages, calls people back and offers visits to volunteers.</p>
+          <div class="grid">${coordinators.map((p) => button(p, 'Coordinator')).join('')}</div>
+        </div>
+        <div class="stack">
+          <h3>A volunteer</h3>
+          <p class="small">Sees visits on offer, says yes or no, checks in and out, and collects goodwill.</p>
+          <div class="grid">${volunteers.map((p) => button(p, `${p.org} · ${p.neighborhood}${p.vetted ? '' : ' · screening not confirmed yet'}`)).join('')}</div>
+        </div>
+      </section>
+    </div>`
+}
+
+// ---------- Coordinator ----------
+
+function requestCard(r) {
+  const hours = (Date.now() - r.createdAt) / HOUR
+  const open = ['new', 'confirmed', 'offered'].includes(r.status)
+  const waiting = open && hours >= 24 ? (hours >= 48 ? `Waiting ${Math.floor(hours / 24)} days` : 'Waiting over a day') : ''
+  const volunteer = r.visit ? person(r.visit.volunteerId).fullName : ''
+  const pending = r.offers.filter((o) => o.status === 'pending').length
+  const declined = r.offers.some((o) => o.status === 'declined')
+  const concerns = r.concerns.some((c) => !c.resolvedAt)
+  const line = {
+    new: 'Call back to confirm the details.',
+    confirmed: declined ? 'Nobody could take it. Offer it to more volunteers.' : 'Confirmed. Choose volunteers to offer it to.',
+    offered: `${pending} volunteer${pending === 1 ? '' : 's'} still to answer.`,
+    matched: `${volunteer} said yes.`,
+    in_progress: `${volunteer} is there now.`,
+    completed: r.visit && r.visit.followedUpAt
+      ? `Visited by ${volunteer}.${r.visit.comeAgain ? ' Would like another visit.' : ''}`
+      : `Visited by ${volunteer}. Ring ${first(r.seniorName)} to ask how it went.`,
+    cancelled: 'Cancelled.',
+  }[r.status]
+  return `
+    <a href="#" class="card card-link stack" data-go="request" data-id="${r.id}">
+      <div>${kindTag(r.kind)}</div>
+      <h3>${esc(r.seniorName)}</h3>
+      <p class="muted small">${esc(r.neighborhood)}${r.preferredTime ? ' · ' + esc(r.preferredTime) : ''} · logged ${timeAgo(r.createdAt)}</p>
+      <p>${esc(line)}</p>
+      ${waiting || concerns ? `<div class="row">${waiting ? `<span class="tag tag-warn">${waiting}</span>` : ''}${concerns ? '<span class="tag tag-bad">Concern raised</span>' : ''}</div>` : ''}
+    </a>`
+}
+
+function section(title, items, empty) {
+  return `
+    <section>
+      <div class="section-head"><h2>${title}</h2><span class="count">${items.length}</span></div>
+      ${items.length ? `<div class="grid">${items.map(requestCard).join('')}</div>` : `<p class="empty">${empty}</p>`}
+    </section>`
+}
+
+function requestsView() {
+  const all = [...state.requests].sort((a, b) => a.createdAt - b.createdAt)
+  const by = (...statuses) => all.filter((r) => statuses.includes(r.status))
+  const followedUp = (r) => r.visit && r.visit.followedUpAt
+  const followUp = all.filter((r) => r.status === 'completed' && !followedUp(r))
+  const closed = all.filter((r) => r.status === 'cancelled' || (r.status === 'completed' && followedUp(r))).reverse().slice(0, 9)
+  const concerns = all.flatMap((r) => r.concerns.filter((c) => !c.resolvedAt).map((c) => ({ r, c })))
+  return `
+    <div class="container stack-lg">
+      <div class="spread">
+        <div><h1>Requests</h1><p class="lede">Everyone who has asked for a visit, and what each one needs next.</p></div>
+        ${link('Log a phone message', 'new', null, 'btn btn-primary')}
+      </div>
+      ${noticeHtml()}
+      ${concerns.length ? `
+        <section class="card card-bad stack" aria-labelledby="concerns-heading">
+          <h2 id="concerns-heading">Concerns to look at</h2>
+          <ul class="plain-list">${concerns.map(({ r, c }) => `
+            <li>${link(`${esc(person(c.raisedBy).fullName)} about ${esc(r.seniorName)}`, 'request', r.id)}: “${esc(c.message)}” <span class="muted small">(${timeAgo(c.at)})</span></li>`).join('')}
+          </ul>
+        </section>` : ''}
+      ${section('Call back', by('new'), 'No messages waiting for a callback.')}
+      ${section('Ready to offer', by('confirmed'), 'Nothing waiting to be offered.')}
+      ${section('Waiting for a volunteer', by('offered'), 'No offers out at the moment.')}
+      ${section('Visits arranged', by('matched', 'in_progress'), 'No visits arranged yet.')}
+      ${section('Follow up', followUp, 'No finished visits waiting for a follow-up call.')}
+      ${section('Recently closed', closed, 'Nothing closed yet.')}
+    </div>`
+}
+
+function requestFields(v, showAddress) {
+  const options = (map, selected) =>
+    Object.entries(map).map(([value, label]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${esc(label)}</option>`).join('')
+  return `
+    <div class="form-grid">
+      <div class="field"><label for="seniorName">Their name</label><input id="seniorName" name="seniorName" type="text" required autocomplete="off" value="${esc(v.seniorName)}"></div>
+      <div class="field"><label for="seniorPhone">Phone number</label><input id="seniorPhone" name="seniorPhone" type="tel" required autocomplete="off" value="${esc(v.seniorPhone)}"></div>
+      <div class="field"><label for="kind">What they would like</label><select id="kind" name="kind">${options(KIND, v.kind)}</select></div>
+      <div class="field"><label for="source">How it reached us</label><select id="source" name="source">${options(SOURCE, v.source)}</select></div>
+      <div class="field"><label for="neighborhood">Neighborhood</label><input id="neighborhood" name="neighborhood" type="text" required value="${esc(v.neighborhood)}"><span class="hint">Volunteers see this before they accept.</span></div>
+      <div class="field"><label for="preferredTime">When suits them</label><input id="preferredTime" name="preferredTime" type="text" placeholder="e.g. Thursday morning" value="${esc(v.preferredTime)}"></div>
+      <div class="field span-all"><label for="summary">A line for volunteers</label><textarea id="summary" name="summary" required>${esc(v.summary)}</textarea><span class="hint">Shown to volunteers before they accept. Leave out the surname, address and anything private.</span></div>
+      ${showAddress
+        ? `<div class="field span-all"><label for="address">Address</label><input id="address" name="address" type="text" autocomplete="off" value="${esc(v.address)}"><span class="hint">Take this on the callback. Only the volunteer who accepts sees it, and only until the visit is finished. Not needed for a phone call.</span></div>`
+        : '<input type="hidden" name="address" value="">'}
+      <div class="field span-all"><label for="privateNotes">Private notes</label><textarea id="privateNotes" name="privateNotes">${esc(v.privateNotes)}</textarea><span class="hint">Only coordinators see these.</span></div>
+    </div>`
+}
+
+function newRequestView() {
+  const empty = { seniorName: '', seniorPhone: '', kind: 'company', source: 'phone', neighborhood: '', preferredTime: '', summary: '', privateNotes: '', address: '' }
+  return `
+    <div class="container narrow stack">
+      ${link('← All requests', 'requests', null, 'back')}
+      <h1>Log a phone message</h1>
+      <p class="lede">Write down what they left on the line. You will confirm the details and take the address when you call them back.</p>
+      ${noticeHtml()}
+      <form data-form="createRequest" class="card stack">
+        ${requestFields(empty, false)}
+        <div class="row"><button type="submit" class="btn btn-primary">Log request</button>${link('Never mind', 'requests', null, 'btn btn-quiet')}</div>
+      </form>
+    </div>`
+}
+
+function eventText(e) {
+  const who = e.actorId ? person(e.actorId).fullName : 'Someone'
+  switch (e.kind) {
+    case 'created': return `${who} logged the request`
+    case 'confirmed': return `${who} called back and confirmed the details`
+    case 'updated': return `${who} updated the details`
+    case 'offered': return e.note || 'Offered to volunteers'
+    case 'accepted': return `${who} said yes`
+    case 'declined': return `${who} couldn't take it`
+    case 'released': return `${who} can no longer make it`
+    case 'checked_in': return `${who} arrived`
+    case 'checked_out': return `${who} finished the visit`
+    case 'follow_up': return `Follow-up call. ${e.note}`
+    case 'cancelled': return e.note ? `Cancelled. ${e.note}` : 'Cancelled'
+    case 'concern': return `${who} raised a concern`
+    case 'concern_resolved': return e.note ? `Concern resolved. ${e.note}` : 'Concern resolved'
+    default: return e.kind
+  }
+}
+
+function offerForm(r, again) {
+  const list = suggestions(r)
+  if (list.length === 0) {
+    return `<p class="muted">Every screened, active volunteer has already been asked. Add more on the ${link('volunteers page', 'volunteers')}.</p>`
+  }
+  return `
+    <form data-form="offer" class="stack">
+      <input type="hidden" name="requestId" value="${r.id}">
+      <fieldset>
+        <legend>${again ? 'Offer to more volunteers' : 'Who should be offered this visit?'}</legend>
+        <div class="choices">${list.map((v) => `
+          <label class="choice">
+            <input type="checkbox" name="volunteerId" value="${v.id}"${!again && v.nearby ? ' checked' : ''}>
+            <span><strong>${esc(v.fullName)}</strong><br><span class="small muted">${esc(v.org)} · ${esc(v.neighborhood)}${v.nearby ? ' (same neighborhood)' : ''} · ${v.recent === 0 ? 'no visits this month' : `${v.recent} visit${v.recent === 1 ? '' : 's'} this month`}</span></span>
+          </label>`).join('')}
+        </div>
+      </fieldset>
+      <p class="hint">Only volunteers whose organization has confirmed their screening appear here. The first to say yes gets the visit.</p>
+      <div><button type="submit" class="btn btn-primary">Offer the visit</button></div>
+    </form>`
+}
+
+function nextStep(r) {
+  const name = esc(first(r.seniorName))
+  const v = r.visit
+  const volunteer = v ? person(v.volunteerId) : null
+  const phone = `<a href="tel:${esc(r.seniorPhone)}">${esc(r.seniorPhone)}</a>`
+  switch (r.status) {
+    case 'new':
+      return `<section class="card card-accent stack"><h2>Next: call ${name} back</h2>
+        <p>Ring ${phone}. Check they asked for this, agree what would suit them${needsAddress(r.kind) ? ', and take their address' : ''}. Then fill in the details below and choose “Save and mark confirmed”.</p></section>`
+    case 'confirmed':
+      return `<section class="card card-accent stack"><h2>Next: offer it to volunteers</h2>${offerForm(r, r.offers.length > 0)}</section>`
+    case 'offered':
+      return `<section class="card card-accent stack"><h2>Waiting for a volunteer to say yes</h2>
+        <p class="muted">You will see it here as soon as someone accepts.</p>
+        <details><summary>Offer to more volunteers</summary>${offerForm(r, true)}</details></section>`
+    case 'matched':
+    case 'in_progress':
+      return `<section class="card card-accent stack">
+        <h2>${esc(volunteer.fullName)} ${r.status === 'matched' ? 'is going to visit' : 'is there now'}</h2>
+        <dl class="facts">
+          <dt>Volunteer</dt><dd>${esc(volunteer.fullName)} · <a href="tel:${esc(volunteer.phone)}">${esc(volunteer.phone)}</a></dd>
+          ${v.checkedInAt ? `<dt>Arrived</dt><dd>${dateTime(v.checkedInAt)}</dd>` : ''}
+        </dl>
+        ${r.status === 'matched' ? `<p class="muted">Let ${name} know who is coming. The volunteer will phone to agree a time.</p>` : ''}
+      </section>`
+    case 'completed':
+      if (!v.followedUpAt) {
+        return `<section class="card card-accent stack">
+          <h2>Next: ring ${name} to ask how it went</h2>
+          <p>${esc(volunteer.fullName)} finished the visit on ${dateTime(v.checkedOutAt)}. Call ${phone}.</p>
+          <form data-form="followUp" class="stack">
+            <input type="hidden" name="requestId" value="${r.id}">
+            <fieldset>
+              <legend>Would they like ${esc(first(volunteer.fullName))} to come again?</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="comeAgain" value="yes" required><span>Yes, they would like another visit</span></label>
+                <label class="choice"><input type="radio" name="comeAgain" value="no" required><span>Not for now</span></label>
+              </div>
+            </fieldset>
+            <div class="field"><label for="note">Anything they said</label><textarea id="note" name="note"></textarea></div>
+            <div><button type="submit" class="btn btn-primary">Save follow-up</button></div>
+          </form>
+        </section>`
+      }
+      return `<section class="card stack"><h2>Visit finished</h2>
+        <dl class="facts">
+          <dt>Volunteer</dt><dd>${esc(volunteer.fullName)}</dd>
+          <dt>Finished</dt><dd>${dateTime(v.checkedOutAt)}</dd>
+          <dt>Come again?</dt><dd>${v.comeAgain ? 'Yes' : 'Not for now'}</dd>
+          ${v.followUpNote ? `<dt>They said</dt><dd>${esc(v.followUpNote)}</dd>` : ''}
+        </dl></section>`
+    default:
+      return ''
+  }
+}
+
+function requestView(id) {
+  const r = request(id)
+  if (!r) return notFoundView()
+  const closed = r.status === 'completed' || r.status === 'cancelled'
+  const open = r.concerns.filter((c) => !c.resolvedAt)
+  const past = r.concerns.filter((c) => c.resolvedAt)
+  const details = closed
+    ? `<section class="card stack"><h2>Details</h2>
+        <dl class="facts">
+          <dt>Phone</dt><dd>${esc(r.seniorPhone)}</dd>
+          <dt>Neighborhood</dt><dd>${esc(r.neighborhood)}</dd>
+          ${r.address ? `<dt>Address</dt><dd>${esc(r.address)}</dd>` : ''}
+          <dt>When</dt><dd>${esc(r.preferredTime || 'Not said')}</dd>
+          <dt>For volunteers</dt><dd>${esc(r.summary)}</dd>
+          ${r.privateNotes ? `<dt>Private notes</dt><dd>${esc(r.privateNotes)}</dd>` : ''}
+          <dt>Source</dt><dd>${esc(SOURCE[r.source])}</dd>
+        </dl></section>`
+    : `<section class="card stack"><h2>Details</h2>
+        <form data-form="saveRequest" class="stack">
+          <input type="hidden" name="requestId" value="${r.id}">
+          ${requestFields(r, true)}
+          <div class="row">${r.status === 'new'
+            ? '<button type="submit" class="btn btn-primary" value="confirm">Save and mark confirmed</button><button type="submit" class="btn btn-quiet" value="save">Save without confirming</button>'
+            : '<button type="submit" class="btn btn-primary" value="save">Save changes</button>'}</div>
+        </form></section>`
+  const cancel = !closed && r.status !== 'in_progress'
+    ? `<details><summary>Cancel this request</summary>
+        <form data-form="cancel" class="card stack">
+          <input type="hidden" name="requestId" value="${r.id}">
+          <div class="field"><label for="reason">Why is it being cancelled?</label><input id="reason" name="reason" type="text"></div>
+          ${r.visit ? `<p class="hint">${esc(person(r.visit.volunteerId).fullName)} has already said yes. Phone them so they know not to go.</p>` : ''}
+          <div><button type="submit" class="btn btn-danger">Cancel request</button></div>
+        </form></details>`
+    : ''
+  return `
+    <div class="container stack-lg">
+      <div class="stack">
+        ${link('← All requests', 'requests', null, 'back')}
+        <div class="row"><h1>${esc(r.seniorName)}</h1>${kindTag(r.kind)}<span class="tag ${r.status === 'cancelled' ? 'tag-bad' : 'tag-plain'}">${STATUS[r.status]}</span></div>
+        ${noticeHtml()}
+      </div>
+      ${open.map((c) => `
+        <section class="card card-bad stack">
+          <h2>Concern from ${esc(person(c.raisedBy).fullName)}</h2>
+          <p>“${esc(c.message)}”</p>
+          <p class="small muted">${dateTime(c.at)}</p>
+          <form data-form="resolveConcern" class="stack">
+            <input type="hidden" name="requestId" value="${r.id}"><input type="hidden" name="concernId" value="${c.id}">
+            <div class="field"><label for="resolve-${c.id}">What was done about it</label><textarea id="resolve-${c.id}" name="note" required></textarea></div>
+            <div><button type="submit" class="btn btn-primary">Mark as resolved</button></div>
+          </form>
+        </section>`).join('')}
+      <div class="two-col">
+        <div class="stack-lg">${nextStep(r)}${details}${cancel}</div>
+        <aside class="stack-lg">
+          ${r.offers.length ? `<section class="card stack"><h2>Volunteers asked</h2><ul class="plain-list">${r.offers.map((o) => `
+            <li class="spread"><span>${esc(person(o.volunteerId).fullName)}</span><span class="tag ${o.status === 'accepted' ? 'tag-good' : o.status === 'pending' ? 'tag-warn' : 'tag-plain'}">${OFFER[o.status]}</span></li>`).join('')}</ul></section>` : ''}
+          <section class="card stack"><h2>History</h2><ol class="timeline">${r.events.map((e) => `
+            <li><p>${esc(eventText(e))}</p><p class="small muted">${dateTime(e.at)}</p></li>`).join('')}</ol></section>
+          ${past.length ? `<section class="card stack"><h2>Resolved concerns</h2><ul class="plain-list">${past.map((c) => `
+            <li><p>${esc(person(c.raisedBy).fullName)}: “${esc(c.message)}”</p><p class="small muted">Resolved: ${esc(c.resolutionNote || 'no note')}</p></li>`).join('')}</ul></section>` : ''}
+        </aside>
+      </div>
+    </div>`
+}
+
+function volunteersView() {
+  const volunteers = state.people
+    .filter((p) => p.role === 'volunteer')
+    .sort((a, b) => b.active - a.active || a.fullName.localeCompare(b.fullName))
+  return `
+    <div class="container stack-lg">
+      <div><h1>Volunteers</h1><p class="lede">Volunteers come from partner organizations, which screen them. Nobody is offered a visit until their organization has confirmed that screening.</p></div>
+      ${noticeHtml()}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Organization</th><th>Neighborhood</th><th>Screening</th><th class="num">Visits</th><th class="num">Goodwill</th></tr></thead>
+        <tbody>${volunteers.map((p) => `
+          <tr>
+            <td><strong>${esc(p.fullName)}</strong><br><span class="small muted">${esc(p.phone)}</span></td>
+            <td>${esc(p.org)}</td><td>${esc(p.neighborhood)}</td>
+            <td>${!p.active ? '<span class="tag tag-plain">Taking a break</span>' : p.vetted ? `<span class="tag tag-good">Confirmed ${dateOnly(p.vetted)}</span>` : '<span class="tag tag-warn">Not confirmed yet</span>'}</td>
+            <td class="num">${goodwill(p.id)}</td><td class="num">${goodwill(p.id)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>
+      <section class="card stack">
+        <h2>Add a volunteer</h2>
+        <form data-form="addVolunteer" class="stack">
+          <div class="form-grid">
+            <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" type="text" required autocomplete="off"></div>
+            <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="off"></div>
+            <div class="field"><label for="org">Partner organization</label><select id="org" name="org">${ORGS.map((o) => `<option>${esc(o)}</option>`).join('')}</select></div>
+            <div class="field"><label for="vneighborhood">Neighborhood</label><input id="vneighborhood" name="neighborhood" type="text" required></div>
+            <label class="choice span-all"><input type="checkbox" id="vettingConfirmed" name="vettingConfirmed" value="yes"><span><strong>Their organization has confirmed their screening</strong><br><span class="small muted">Leave this unticked until you have it from the organization. They can't be offered visits without it.</span></span></label>
+          </div>
+          <div><button type="submit" class="btn btn-primary">Add volunteer</button></div>
+        </form>
+      </section>
+    </div>`
+}
+
+// ---------- Volunteer ----------
+
+function volunteerHomeView() {
+  const p = me()
+  const visits = state.requests.filter((r) => r.visit && r.visit.volunteerId === p.id && ['matched', 'in_progress'].includes(r.status))
+  const offers = state.requests.filter((r) => r.status === 'offered' && r.offers.some((o) => o.volunteerId === p.id && o.status === 'pending'))
+  return `
+    <div class="container narrow stack-lg">
+      <div class="spread"><h1>Hello, ${esc(first(p.fullName))}</h1>${link(goodwillBadge(goodwill(p.id)), 'history')}</div>
+      ${noticeHtml()}
+      ${p.vetted ? '' : `<p class="card card-sun">${esc(p.org)} has not confirmed your screening yet. You will start to see visits here once it has.</p>`}
+      ${visits.length ? `
+        <section>
+          <div class="section-head"><h2>Your visits</h2><span class="count">${visits.length}</span></div>
+          <div class="stack">${visits.map((r) => `
+            <a href="#" class="card card-link card-accent stack" data-go="visit" data-id="${r.id}">
+              <div class="spread"><h3>${esc(first(r.seniorName))}</h3>${kindTag(r.kind)}</div>
+              <p class="muted">${esc(r.neighborhood)}${r.preferredTime ? ' · ' + esc(r.preferredTime) : ''}</p>
+              <p><strong>${r.status === 'in_progress' ? 'You are checked in. Tap when you finish.' : 'See the details and check in'}</strong></p>
+            </a>`).join('')}
+          </div>
+        </section>` : ''}
+      <section>
+        <div class="section-head"><h2>Neighbors asking for a visit</h2><span class="count">${offers.length}</span></div>
+        ${offers.length ? `<div class="stack">${offers.map((r) => `
+          <article class="card stack">
+            <div class="spread"><h3>${esc(first(r.seniorName))}</h3>${kindTag(r.kind)}</div>
+            <p class="muted">${esc(r.neighborhood)}${r.preferredTime ? ' · ' + esc(r.preferredTime) : ''}</p>
+            <p>${esc(r.summary)}</p>
+            <form data-form="respond" class="row">
+              <input type="hidden" name="requestId" value="${r.id}">
+              <button type="submit" class="btn btn-primary" value="accept">Yes, I'll go</button>
+              <button type="submit" class="btn btn-quiet" value="decline">Not this time</button>
+            </form>
+            <p class="hint">You will see the full name, phone number and address once you say yes.</p>
+          </article>`).join('')}</div>` : '<p class="empty">Nobody is waiting on you right now. Thank you for being here.</p>'}
+      </section>
+    </div>`
+}
+
+function visitView(id) {
+  const r = ownVisit(id)
+  if (!r || !['matched', 'in_progress', 'completed'].includes(r.status)) return notFoundView()
+  const name = esc(first(r.seniorName))
+  const finished = r.status === 'completed'
+  const hidden = `<input type="hidden" name="requestId" value="${r.id}">`
+  const body = finished
+    ? `<section class="card card-sun stack">
+        <h2>Thank you for visiting ${name}</h2>
+        <p>Finished ${dateTime(r.visit.checkedOutAt)}. The coordinator will ring ${name} to ask how it went.</p>
+        <div>${goodwillBadge(goodwill(state.me))}</div>
+        <p class="small muted">${name}'s contact details are no longer shown now that the visit is over.</p>
+      </section>`
+    : `<section class="card stack">
+        <h2>The visit</h2>
+        <p>${esc(r.summary)}</p>
+        <dl class="facts">
+          <dt>When</dt><dd>${esc(r.preferredTime || 'To be agreed by phone')}</dd>
+          <dt>Phone</dt><dd><a href="tel:${esc(r.seniorPhone)}">${esc(r.seniorPhone)}</a></dd>
+          <dt>Address</dt><dd>${esc(r.address || 'None needed for a phone call')}</dd>
+          <dt>Neighborhood</dt><dd>${esc(r.neighborhood)}</dd>
+          ${r.visit.checkedInAt ? `<dt>You arrived</dt><dd>${dateTime(r.visit.checkedInAt)}</dd>` : ''}
+        </dl>
+      </section>
+      <section class="card card-accent stack">${r.status === 'matched'
+        ? `<h2>When you get there</h2><form data-form="checkIn">${hidden}<button type="submit" class="btn btn-primary btn-block">I've arrived</button></form>`
+        : `<h2>When you leave</h2><form data-form="checkOut">${hidden}<button type="submit" class="btn btn-primary btn-block">We're finished</button></form>`}
+      </section>
+      <section class="card stack">
+        <h2>Good to remember</h2>
+        <ul class="rules">
+          <li>Phone first to say hello and agree a time.</li>
+          <li>No money, gifts, bank cards or PINs. With groceries, they pay the shop themselves.</li>
+          <li>Please don't drive them anywhere in your car.</li>
+          <li>If something worries you, tell the coordinator below. In an emergency, call 911.</li>
+        </ul>
+      </section>`
+  return `
+    <div class="container narrow stack-lg">
+      <div class="stack">
+        ${link('← Your visits', 'vhome', null, 'back')}
+        <div class="row"><h1>${finished ? name : esc(r.seniorName)}</h1>${kindTag(r.kind)}</div>
+        ${noticeHtml()}
+      </div>
+      ${body}
+      <details><summary>Tell the coordinator about a concern</summary>
+        <form data-form="concern" class="card stack">${hidden}
+          <div class="field"><label for="message">What happened, or what are you worried about?</label><textarea id="message" name="message" required></textarea><span class="hint">Only the coordinator sees this. If someone is in danger right now, call 911 first.</span></div>
+          <div><button type="submit" class="btn btn-primary">Send to the coordinator</button></div>
+        </form>
+      </details>
+      ${r.status === 'matched' ? `
+        <details><summary>I can't make it after all</summary>
+          <form data-form="release" class="card stack">${hidden}
+            <p>That's all right. The coordinator will find someone else. If you have already arranged a time with ${name}, please ring to let them know.</p>
+            <div><button type="submit" class="btn btn-danger">Give this visit back</button></div>
+          </form>
+        </details>` : ''}
+    </div>`
+}
+
+function historyView() {
+  const p = me()
+  const done = state.requests
+    .filter((r) => r.visit && r.visit.volunteerId === p.id && r.visit.checkedOutAt)
+    .sort((a, b) => b.visit.checkedOutAt - a.visit.checkedOutAt)
+  return `
+    <div class="container narrow stack-lg">
+      <div class="stack">
+        ${link('← Your visits', 'vhome', null, 'back')}
+        <h1>Your history</h1>
+        <div>${goodwillBadge(done.length, true)}</div>
+        <p class="muted">You earn one goodwill each time you finish a visit. It is a thank-you and a record of what you have done, not something to spend.</p>
+      </div>
+      ${done.length ? `<ul class="plain-list">${done.map((r) => `
+        <li class="card stack">
+          <div class="spread"><h3>${esc(first(r.seniorName))}</h3>${kindTag(r.kind)}</div>
+          <p class="muted">${esc(r.neighborhood)} · ${dateOnly(r.visit.checkedOutAt)} · +1 goodwill</p>
+          ${r.visit.comeAgain ? `<p><span class="tag tag-good">${esc(first(r.seniorName))} would like you to come again</span></p>` : ''}
+        </li>`).join('')}</ul>` : '<p class="empty">Your finished visits will be listed here.</p>'}
+    </div>`
+}
+
+function notFoundView() {
+  return `
+    <div class="container narrow stack">
+      <h1>We couldn't find that page</h1>
+      <p class="lede">It may have been cancelled, or handed to someone else.</p>
+      <p>${link('Back to the start', 'home', null, 'btn btn-primary')}</p>
+    </div>`
+}
+
+// ---------- Render and events ----------
+
+const COORDINATOR_VIEWS = { requests: requestsView, new: newRequestView, request: requestView, volunteers: volunteersView }
+const VOLUNTEER_VIEWS = { vhome: volunteerHomeView, visit: visitView, history: historyView }
+
+function render() {
+  const { name, id } = state.view
+  const role = me() ? me().role : null
+  let main
+  if (name in COORDINATOR_VIEWS) main = role === 'coordinator' ? COORDINATOR_VIEWS[name](id) : homeView()
+  else if (name in VOLUNTEER_VIEWS) main = role === 'volunteer' ? VOLUNTEER_VIEWS[name](id) : homeView()
+  else main = homeView()
+  document.getElementById('app').innerHTML = topbar() + '<main>' + main + '</main>'
+}
+
+document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-reset]')) {
+    state = seed()
+    render()
+    window.scrollTo(0, 0)
+    return
+  }
+  const target = event.target.closest('[data-go]')
+  if (!target) return
+  event.preventDefault()
+  if (target.dataset.signout) state.me = null
+  go(target.dataset.go, target.dataset.id)
+})
+
+document.addEventListener('submit', (event) => {
+  event.preventDefault()
+  const form = event.target
+  const handler = forms[form.dataset.form]
+  if (!handler) return
+  const data = Object.fromEntries(new FormData(form))
+  handler(data, event.submitter ? event.submitter.value : '', form)
+})
+
+state = seed()
+render()
+</script>
+</body>
+</html>
