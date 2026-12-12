@@ -38,9 +38,24 @@ These live in `lib/requests.ts` and `lib/visits.ts` and are covered by `tests/fl
 
 - **Real sign-in.** Demo mode lets anyone sign in as any seeded person. Do not put real people's
   details into a site running in demo mode.
-- **The phone line.** Requests are typed in by the coordinator. A voicemail number that creates
-  requests automatically is the next piece.
+- **The phone line.** Phone messages are typed in by the coordinator. A voicemail number that
+  creates requests automatically is the next piece.
+- **A number for the text line.** The app can receive texts (see below), but no number is
+  connected yet.
 - **Notifications.** Volunteers see offers when they open the page; nothing is texted or emailed.
+
+## The text line
+
+A senior can text instead of phoning. The text opens a request under "Call back" with their words
+attached, and they get one automatic reply saying a coordinator will ring them. Nothing reaches a
+volunteer until the coordinator has spoken to them and filled in a name, as with a phone message.
+More texts from the same number before that callback are added to the same request.
+
+To connect a real number, buy one from Twilio, set its "a message comes in" webhook to
+`https://<your site>/api/texts/inbound` (HTTP POST), and set `TWILIO_AUTH_TOKEN` and
+`TEXT_WEBHOOK_URL` (see `.env.example`). Requests without Twilio's signature are refused, and
+with the two variables unset the route answers "not set up". Twilio handles STOP and HELP replies
+itself. US carriers require the number to be registered before it can text people.
 
 ## Run it
 
@@ -74,6 +89,7 @@ Then open http://localhost:3000.
 | `preview/` | The same screens running on made-up data in the browser, with no database. `src/` is the source; `index.html` is the built file |
 | `lib/requests.ts` | Coordinator rules: log, confirm, offer, cancel, follow up |
 | `lib/visits.ts` | Volunteer rules: offers, accept, check in and out, goodwill |
+| `lib/texts.ts`, `app/api/texts/inbound/` | The text line: storing incoming texts and the webhook that receives them |
 | `lib/auth.ts`, `lib/session.ts` | Signed session cookie and role checks |
 | `db/migrations/` | SQL schema |
 | `scripts/` | Migration and demo-data scripts |

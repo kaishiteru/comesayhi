@@ -10,7 +10,7 @@ import type {
   RequestListItem,
   VolunteerSuggestion,
 } from '@/lib/requests'
-import { needsAddress, type Person, type RequestKind, type RequestSource } from '@/lib/types'
+import { UNKNOWN_TEXTER, needsAddress, type Person, type RequestKind, type RequestSource } from '@/lib/types'
 import type { HistoryItem, OfferCard, UpcomingVisit, VisitForVolunteer } from '@/lib/visits'
 import type { AppActions } from '@/ui/app-context'
 
@@ -95,6 +95,7 @@ export function listRequests(): RequestListItem[] {
       neighborhood: r.neighborhood,
       preferredTime: r.preferredTime,
       status: r.status,
+      source: r.source,
       createdAt: new Date(r.createdAt),
       volunteerName: r.visit ? nameOf(r.visit.volunteerId) : null,
       followedUp: Boolean(r.visit?.followedUpAt),
@@ -168,6 +169,7 @@ export function getRequest(id: string): RequestDetail | null {
       resolvedAt: date(c.resolvedAt),
       resolutionNote: c.resolutionNote,
     })),
+    texts: r.texts.map((t, index) => ({ id: `${r.id}-t${index}`, body: t.body, receivedAt: new Date(t.at) })),
   }
 }
 
@@ -288,6 +290,45 @@ export function listHistory(volunteerId: string): HistoryItem[] {
 
 // ---------- Changing ----------
 
+/**
+ * Stands in for a senior texting the line (the real app receives these from the text provider,
+ * see lib/texts.ts). A second text from a number still awaiting its callback joins that request.
+ */
+export function simulateText() {
+  const from = '555-0177'
+  const waiting = state.requests.find(
+    (r) => r.seniorPhone === from && r.source === 'text' && r.status === 'new',
+  )
+  const at = Date.now()
+  if (waiting) {
+    waiting.texts.push({ body: 'Mornings are best for me. Thank you.', at })
+    waiting.events.push({ actorId: null, kind: 'texted_again', note: '', at })
+    return go(requestPage(waiting.id))
+  }
+  state.counter += 1
+  const r: StoredRequest = {
+    id: `r${state.counter}`,
+    seniorName: UNKNOWN_TEXTER,
+    seniorPhone: from,
+    kind: 'company',
+    summary: '',
+    privateNotes: '',
+    neighborhood: '',
+    address: '',
+    preferredTime: '',
+    source: 'text',
+    status: 'new',
+    createdAt: at,
+    offers: [],
+    visit: null,
+    events: [{ actorId: null, kind: 'texted', note: '', at }],
+    concerns: [],
+    texts: [{ body: 'Hi, it is Otis from Old Town. I would like some help with my groceries this week.', at }],
+  }
+  state.requests.push(r)
+  go(requestPage(r.id))
+}
+
 const text = (formData: FormData, name: string) => {
   const value = formData.get(name)
   return typeof value === 'string' ? value.trim() : ''
@@ -309,7 +350,12 @@ function readRequest(formData: FormData): RequestInput | null {
     preferredTime: text(formData, 'preferredTime'),
     source: text(formData, 'source') as RequestSource,
   }
-  const complete = input.seniorName && input.seniorPhone && input.neighborhood && input.summary
+  const complete =
+    input.seniorName &&
+    input.seniorName !== UNKNOWN_TEXTER &&
+    input.seniorPhone &&
+    input.neighborhood &&
+    input.summary
   return complete ? input : null
 }
 
@@ -372,6 +418,7 @@ export const actions: AppActions = {
       visit: null,
       events: [],
       concerns: [],
+      texts: [],
     }
     state.requests.push(r)
     addEvent(r, 'created')

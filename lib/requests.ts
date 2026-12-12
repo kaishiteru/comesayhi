@@ -8,6 +8,7 @@ import {
   needsAddress,
   REQUEST_KINDS,
   REQUEST_SOURCES,
+  UNKNOWN_TEXTER,
   type OfferStatus,
   type RequestKind,
   type RequestSource,
@@ -40,6 +41,7 @@ function clean(input: RequestInput): RequestInput {
   }
   if (
     !cleaned.seniorName ||
+    cleaned.seniorName === UNKNOWN_TEXTER ||
     !cleaned.seniorPhone ||
     !cleaned.neighborhood ||
     !cleaned.summary ||
@@ -312,6 +314,7 @@ export type RequestListItem = {
   neighborhood: string
   preferredTime: string
   status: RequestStatus
+  source: RequestSource
   createdAt: Date
   volunteerName: string | null
   followedUp: boolean
@@ -330,6 +333,7 @@ export async function listRequests(actorId: string): Promise<RequestListItem[]> 
     neighborhood: string
     preferred_time: string
     status: RequestStatus
+    source: RequestSource
     created_at: Date
     volunteer_name: string | null
     followed_up_at: Date | null
@@ -338,7 +342,8 @@ export async function listRequests(actorId: string): Promise<RequestListItem[]> 
     declined_offers: number
     open_concerns: number
   }>(
-    `select r.id, r.senior_name, r.kind, r.neighborhood, r.preferred_time, r.status, r.created_at,
+    `select r.id, r.senior_name, r.kind, r.neighborhood, r.preferred_time, r.status, r.source,
+            r.created_at,
             vp.full_name as volunteer_name, v.followed_up_at, v.come_again,
             (select count(*)::int from offers o
               where o.request_id = r.id and o.status = 'pending') as pending_offers,
@@ -358,6 +363,7 @@ export async function listRequests(actorId: string): Promise<RequestListItem[]> 
     neighborhood: row.neighborhood,
     preferredTime: row.preferred_time,
     status: row.status,
+    source: row.source,
     createdAt: row.created_at,
     volunteerName: row.volunteer_name,
     followedUp: row.followed_up_at !== null,
@@ -392,6 +398,8 @@ export type RequestDetail = {
     followedUpAt: Date | null
   } | null
   events: { id: string; kind: string; note: string; actorName: string | null; createdAt: Date }[]
+  /** Texts they sent to the line, oldest first. */
+  texts: { id: string; body: string; receivedAt: Date }[]
   concerns: {
     id: string
     message: string
@@ -426,7 +434,7 @@ export async function getRequest(actorId: string, requestId: string): Promise<Re
   )
   if (!request) return null
 
-  const [offers, visit, events, concerns] = await Promise.all([
+  const [offers, visit, events, concerns, texts] = await Promise.all([
     query<{ id: string; volunteer_name: string; status: OfferStatus; responded_at: Date | null }>(
       `select o.id, p.full_name as volunteer_name, o.status, o.responded_at
        from offers o join people p on p.id = o.volunteer_id
@@ -466,6 +474,10 @@ export async function getRequest(actorId: string, requestId: string): Promise<Re
               c.resolution_note
        from concerns c join people p on p.id = c.raised_by
        where c.request_id = $1 order by c.created_at`,
+      [requestId],
+    ),
+    query<{ id: string; body: string; received_at: Date }>(
+      'select id, body, received_at from inbound_texts where request_id = $1 order by received_at, id',
       [requestId],
     ),
   ])
@@ -513,6 +525,7 @@ export async function getRequest(actorId: string, requestId: string): Promise<Re
       resolvedAt: concern.resolved_at,
       resolutionNote: concern.resolution_note,
     })),
+    texts: texts.map((text) => ({ id: text.id, body: text.body, receivedAt: text.received_at })),
   }
 }
 

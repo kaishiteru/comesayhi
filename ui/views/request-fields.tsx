@@ -8,6 +8,7 @@ import {
   SOURCE_LABELS,
   type RequestKind,
   type RequestSource,
+  UNKNOWN_TEXTER,
 } from '@/lib/types'
 
 export type RequestFormValues = {
@@ -44,7 +45,12 @@ export function RequestFields({
 }) {
   return (
     <div className="grid items-start gap-x-5 gap-y-6 sm:grid-cols-2">
-      <Field label="Their name" name="seniorName" isRequired defaultValue={values.seniorName} />
+      <Field
+        label="Their name"
+        name="seniorName"
+        isRequired
+        defaultValue={values.seniorName === UNKNOWN_TEXTER ? '' : values.seniorName}
+      />
       <Field label="Phone number" name="seniorPhone" type="tel" isRequired defaultValue={values.seniorPhone} />
       <SelectField
         label="What they would like"

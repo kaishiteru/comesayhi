@@ -2,7 +2,7 @@ export type Role = 'coordinator' | 'volunteer'
 
 export type RequestKind = 'company' | 'walk' | 'groceries' | 'phone_call'
 
-export type RequestSource = 'phone' | 'family' | 'partner'
+export type RequestSource = 'phone' | 'text' | 'family' | 'partner'
 
 export type RequestStatus =
   | 'new'
@@ -24,10 +24,11 @@ export const KIND_LABELS: Record<RequestKind, string> = {
   phone_call: 'A friendly phone call',
 }
 
-export const REQUEST_SOURCES: RequestSource[] = ['phone', 'family', 'partner']
+export const REQUEST_SOURCES: RequestSource[] = ['phone', 'text', 'family', 'partner']
 
 export const SOURCE_LABELS: Record<RequestSource, string> = {
   phone: 'They phoned the line',
+  text: 'They texted the line',
   family: 'A relative asked for them',
   partner: 'A partner organization referred them',
 }
@@ -59,6 +60,9 @@ export type Person = {
   vetted: boolean
   active: boolean
 }
+
+/** Name on a request opened by a text, until the coordinator learns who sent it. */
+export const UNKNOWN_TEXTER = 'Someone who texted'
 
 /** Phone calls need no address; every in-person kind does. */
 export function needsAddress(kind: RequestKind): boolean {

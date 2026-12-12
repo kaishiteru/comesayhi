@@ -3,7 +3,7 @@ import type { RequestInput } from '@/lib/requests'
 
 export async function emptyDatabase(): Promise<void> {
   await query(
-    `truncate concerns, request_events, goodwill_entries, visits, offers, visit_requests,
+    `truncate inbound_texts, concerns, request_events, goodwill_entries, visits, offers, visit_requests,
               people, organizations cascade`,
   )
 }

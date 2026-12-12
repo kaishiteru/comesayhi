@@ -45,7 +45,9 @@ function waitingLabel(item: RequestListItem, now: Date): string | null {
 function nextStepLine(item: RequestListItem): string {
   switch (item.status) {
     case 'new':
-      return 'Call back to confirm the details.'
+      return item.source === 'text'
+        ? 'Texted the line. Call back to confirm the details.'
+        : 'Call back to confirm the details.'
     case 'confirmed':
       return item.declinedOffers > 0
         ? 'Nobody could take it. Offer it to more volunteers.'
@@ -84,7 +86,7 @@ function RequestCard({ item, now }: { item: RequestListItem; now: Date }) {
           </TextLink>
         </Card.Title>
         <Card.Description>
-          {KIND_LABELS[item.kind]} · {item.neighborhood}
+          {[KIND_LABELS[item.kind], item.neighborhood].filter(Boolean).join(' · ')}
         </Card.Description>
       </Card.Header>
       <Card.Content className="gap-1">

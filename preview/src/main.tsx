@@ -102,9 +102,16 @@ function App() {
       <div className="bg-background-inverse text-background">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-2 sm:px-8">
           <p className="text-sm">Preview: everyone here is made up, and changes reset when you reload.</p>
-          <Button size="sm" variant="secondary" onPress={store.startOver}>
-            Start over
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {store.currentPerson()?.role === 'coordinator' && (
+              <Button size="sm" variant="secondary" onPress={store.simulateText}>
+                Simulate a text from a senior
+              </Button>
+            )}
+            <Button size="sm" variant="secondary" onPress={store.startOver}>
+              Start over
+            </Button>
+          </div>
         </div>
       </div>
       <TopBar person={store.currentPerson()} demo />

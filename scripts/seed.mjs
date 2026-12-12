@@ -105,6 +105,27 @@ export async function seed({ connectionString, quiet = false }) {
       },
       [{ actor_id: coordinator, kind: 'created', created_at: hoursAgo(2) }],
     )
+    // Texted the line instead of phoning.
+    const texted = await request(
+      {
+        senior_name: 'Someone who texted',
+        senior_phone: '555-0151',
+        kind: 'company',
+        neighborhood: '',
+        status: 'new',
+        source: 'text',
+        created_by: null,
+        created_at: hoursAgo(1),
+      },
+      [{ kind: 'texted', created_at: hoursAgo(1) }],
+    )
+    await insert('inbound_texts', {
+      provider_message_id: 'seed-text-1',
+      from_phone: '555-0151',
+      body: 'Hello, this is Beatrice on Ferry Lane. Could someone come by for a chat one afternoon?',
+      request_id: texted,
+      received_at: hoursAgo(1),
+    })
     await request(
       {
         senior_name: 'Harold Jennings',

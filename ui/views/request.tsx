@@ -35,12 +35,17 @@ import {
   OFFER_STATUS_LABELS,
   SOURCE_LABELS,
   STATUS_LABELS,
+  UNKNOWN_TEXTER,
   needsAddress,
 } from '@/lib/types'
 
 function eventText(event: RequestDetail['events'][number]): string {
   const who = event.actorName ?? 'Someone'
   switch (event.kind) {
+    case 'texted':
+      return 'They texted the line'
+    case 'texted_again':
+      return 'They sent another text'
     case 'created':
       return `${who} logged the request`
     case 'confirmed':
@@ -154,7 +159,8 @@ function NextStep({
 }) {
   const { actions } = useApp()
   const format = useFormat()
-  const name = firstName(request.seniorName)
+  const unknown = request.seniorName === UNKNOWN_TEXTER
+  const name = unknown ? 'them' : firstName(request.seniorName)
   const { visit } = request
 
   switch (request.status) {
@@ -162,9 +168,12 @@ function NextStep({
       return (
         <Panel title={`Next: call ${name} back`}>
           <Typography className="leading-7">
-            Ring <PhoneLink phone={request.seniorPhone} />. Check they asked for this, agree what would
-            suit them{needsAddress(request.kind) ? ', and take their address' : ''}. Then fill in the
-            details below and choose “Save and mark confirmed”.
+            Ring <PhoneLink phone={request.seniorPhone} />.{' '}
+            {unknown
+              ? 'They texted, so ask their name and what they would like, agree what would suit them'
+              : 'Check they asked for this, agree what would suit them'}
+            {needsAddress(request.kind) ? ', and take their address' : ''}. Then fill in the details
+            below and choose “Save and mark confirmed”.
           </Typography>
         </Panel>
       )
@@ -337,6 +346,19 @@ export function RequestView({
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
         <div className="flex flex-col gap-8">
           <NextStep request={request} suggestions={suggestions} />
+
+          {request.texts.length > 0 && (
+            <Panel title={request.texts.length === 1 ? 'Their text' : 'Their texts'}>
+              <ul className="flex flex-col gap-4">
+                {request.texts.map((text) => (
+                  <li key={text.id} className="flex flex-col gap-0.5">
+                    <Typography className="leading-7">“{text.body}”</Typography>
+                    <Muted>{format.dateTime(text.receivedAt)}</Muted>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
 
           {closed ? (
             <Panel title="Details">

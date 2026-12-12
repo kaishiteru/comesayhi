@@ -1,4 +1,4 @@
-import type { RequestKind, RequestSource, RequestStatus, OfferStatus } from '@/lib/types'
+import { UNKNOWN_TEXTER, type RequestKind, type RequestSource, type RequestStatus, type OfferStatus } from '@/lib/types'
 
 /*
  * Made-up data for the browser-only preview. It mirrors scripts/seed.mjs, and lives in memory,
@@ -43,6 +43,7 @@ export type StoredRequest = {
     followedUpAt: number | null
   } | null
   events: StoredEvent[]
+  texts: { body: string; at: number }[]
   concerns: {
     id: string
     raisedBy: string
@@ -93,7 +94,7 @@ export function seed(): State {
   const add = (row: Partial<StoredRequest> & Pick<StoredRequest, 'seniorName' | 'seniorPhone' | 'kind' | 'summary' | 'neighborhood' | 'status' | 'createdAt'>) => {
     const request: StoredRequest = {
       id: nextId(), privateNotes: '', address: '', preferredTime: '', source: 'phone',
-      offers: [], visit: null, events: [], concerns: [], ...row,
+      offers: [], visit: null, events: [], concerns: [], texts: [], ...row,
     }
     requests.push(request)
     return request
@@ -104,6 +105,12 @@ export function seed(): State {
     summary: 'Would like someone to sit and talk for an hour. Enjoys crosswords.',
     neighborhood: 'Maple Heights', preferredTime: 'A weekday afternoon', status: 'new', createdAt: h(2),
     events: [{ actorId: 'priya', kind: 'created', note: '', at: h(2) }],
+  })
+  add({
+    seniorName: UNKNOWN_TEXTER, seniorPhone: '555-0151', kind: 'company', summary: '', neighborhood: '',
+    status: 'new', source: 'text', createdAt: h(1),
+    texts: [{ body: 'Hello, this is Beatrice on Ferry Lane. Could someone come by for a chat one afternoon?', at: h(1) }],
+    events: [{ actorId: null, kind: 'texted', note: '', at: h(1) }],
   })
   add({
     seniorName: 'Harold Jennings', seniorPhone: '555-0142', kind: 'groceries',
