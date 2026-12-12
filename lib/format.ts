@@ -1,24 +1,22 @@
-function timeZone(): string {
-  return process.env.APP_TIME_ZONE || 'America/New_York'
-}
+export const DEFAULT_TIME_ZONE = 'America/New_York'
 
-export function formatDateTime(date: Date): string {
+export function formatDateTime(date: Date, timeZone = DEFAULT_TIME_ZONE): string {
   return new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-    timeZone: timeZone(),
+    timeZone,
   }).format(date)
 }
 
-export function formatDate(date: Date): string {
+export function formatDate(date: Date, timeZone = DEFAULT_TIME_ZONE): string {
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-    timeZone: timeZone(),
+    timeZone,
   }).format(date)
 }
 

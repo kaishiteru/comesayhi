@@ -63,15 +63,26 @@ Then open http://localhost:3000.
 | `npm run db:migrate` | Apply new migrations in `db/migrations` |
 | `npm run db:reset` | Drop everything and reload the demo data |
 | `npm run lint` / `npm run typecheck` | Static checks |
+| `npm run preview:build` | Rebuild `preview/index.html`, the browser-only click-through |
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `app/` | Pages (Next.js App Router) and `actions.ts`, the form handlers |
+| `app/` | Pages (Next.js App Router) that load data, and `actions.ts`, the form handlers |
+| `ui/` | The screens, built from [HeroUI](https://heroui.com) components. `ui/kit.tsx` holds the shared pieces; `app/globals.css` holds the theme |
+| `preview/` | The same screens running on made-up data in the browser, with no database. `src/` is the source; `index.html` is the built file |
 | `lib/requests.ts` | Coordinator rules: log, confirm, offer, cancel, follow up |
 | `lib/visits.ts` | Volunteer rules: offers, accept, check in and out, goodwill |
 | `lib/auth.ts`, `lib/session.ts` | Signed session cookie and role checks |
 | `db/migrations/` | SQL schema |
 | `scripts/` | Migration and demo-data scripts |
 | `reports/`, `research_notes/` | The research behind the plan |
+
+## Design
+
+The interface uses HeroUI v3 components (built on React Aria) with Tailwind CSS v4 for layout.
+The theme in `app/globals.css` changes HeroUI's accent to green and darkens its muted, status and
+field-border colors so text and controls meet WCAG AA contrast. Kinds of request and statuses are
+written as plain text; chips are kept for the two things that need attention (a long wait, a
+concern, screening not confirmed).

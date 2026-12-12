@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import Link from 'next/link'
 import { Suspense } from 'react'
-import { signOut } from './actions'
+import * as actions from './actions'
+import { Providers } from './providers'
 import { getCurrentPerson, isDemoMode } from '@/lib/auth'
+import { DEFAULT_TIME_ZONE } from '@/lib/format'
+import { TopBar } from '@/ui/views/shell'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -16,54 +18,39 @@ export const viewport: Viewport = {
   themeColor: '#1d5c4f',
 }
 
-async function AccountNav() {
+async function AccountBar() {
   const person = await getCurrentPerson()
-  if (!person) return null
-  const links =
-    person.role === 'coordinator'
-      ? [
-          { href: '/coordinator', label: 'Requests' },
-          { href: '/coordinator/volunteers', label: 'Volunteers' },
-        ]
-      : [
-          { href: '/volunteer', label: 'Visits' },
-          { href: '/volunteer/history', label: 'History' },
-        ]
-  return (
-    <>
-      <nav className="topnav" aria-label="Main">
-        {links.map((link) => (
-          <Link key={link.href} href={link.href}>
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-      <form action={signOut} className="account">
-        <span className="account-name">{person.fullName}</span>
-        <button type="submit" className="btn btn-quiet btn-small">
-          {isDemoMode() ? 'Switch person' : 'Sign out'}
-        </button>
-      </form>
-    </>
-  )
+  return <TopBar person={person} demo={isDemoMode()} />
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <header className="topbar">
-          <div className="topbar-inner">
-            <Link href="/" className="wordmark">
-              <span className="wordmark-dot" aria-hidden="true" />
-              Come Say Hi
-            </Link>
-            <Suspense fallback={null}>
-              <AccountNav />
-            </Suspense>
-          </div>
-        </header>
-        <main>{children}</main>
+    <html lang="en" className="light" data-theme="light">
+      <body className="bg-background text-foreground">
+        <Providers
+          timeZone={process.env.APP_TIME_ZONE || DEFAULT_TIME_ZONE}
+          actions={{
+            signIn: actions.signInAs,
+            signOut: actions.signOut,
+            createRequest: actions.createRequestAction,
+            saveRequest: actions.saveRequestAction,
+            offer: actions.offerAction,
+            cancel: actions.cancelAction,
+            followUp: actions.followUpAction,
+            resolveConcern: actions.resolveConcernAction,
+            addVolunteer: actions.addVolunteerAction,
+            respondToOffer: actions.respondToOfferAction,
+            checkIn: actions.checkInAction,
+            checkOut: actions.checkOutAction,
+            releaseVisit: actions.releaseVisitAction,
+            raiseConcern: actions.raiseConcernAction,
+          }}
+        >
+          <Suspense fallback={<TopBar person={null} demo={false} />}>
+            <AccountBar />
+          </Suspense>
+          <main>{children}</main>
+        </Providers>
       </body>
     </html>
   )
